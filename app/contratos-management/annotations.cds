@@ -51,7 +51,7 @@ annotate service.Contratos with @(
             {
                 $Type : 'UI.DataField',
                 Value : polinomica_ID,
-                Label : 'Polinomica',
+                Label : 'Polinómica',
             },
         ],
     },
@@ -79,10 +79,10 @@ annotate service.Contrato_Posicions with @(
         },
         {
             $Type : 'UI.ReferenceFacet',
-            Label : 'Polinomica',
-            ID : 'Polinomica',
-            Target : 'formula_Polinomicas/@UI.LineItem#Polinomica',
-        }
+            Label : 'Historico Precios',
+            ID : 'HistoricoPrecios',
+            Target : 'historico_Precios/@UI.LineItem#HistoricoPrecios',
+        },
     ],
     UI.FieldGroup #General : {
         $Type : 'UI.FieldGroupType',
@@ -100,7 +100,7 @@ annotate service.Contrato_Posicions with @(
             {
                 $Type : 'UI.DataField',
                 Value : polinomica_ID,
-                Label : 'Polinomica',
+                Label : 'Polinómica',
             },
         ],
     },
@@ -119,52 +119,41 @@ annotate service.Indices with {
     ID @Common.Text : descripcion
 };
 
-annotate service.Formula_Polinomicas with @(
-    UI.LineItem #Polinomica : [
+
+
+
+
+
+annotate service.Historico_Precios with @(
+    UI.LineItem #HistoricoPrecios : [
         {
             $Type : 'UI.DataField',
-            Value : indice_ID,
-            Label : '{i18n>Indice}',
+            Value : fecha,
+            Label : 'fecha',
         },
         {
             $Type : 'UI.DataField',
-            Value : porcentaje_incidencia,
-            Label : '{i18n>PorcentajeIncidencia}',
+            Value : porcentajeAplicadoSobreUlitmoRegistro,
+            Label : 'porcentajeAplicadoSobreUlitmoRegistro',
+        },
+        {
+            $Type : 'UI.DataField',
+            Value : precio,
+            Label : 'precio',
         },
     ]
 );
 
+annotate service.Historico_Precios with {
+    fecha @Common.FieldControl : #ReadOnly
+};
 
-annotate service.Contrato_Posicions with {
-    polinomica @(
-        Common.ValueList : {
-            $Type : 'Common.ValueListType',
-            CollectionPath : 'PolinomicaValueHelp',
-            Parameters : [
-                {
-                    $Type : 'Common.ValueListParameterInOut',
-                    LocalDataProperty : polinomica_ID,
-                    ValueListProperty : 'ID',
-                },
-            ],
-            Label : 'Polinomica',
-        },
-        Common.ValueListWithFixedValues : true,
-        Common.Text : descripcion,
-        Common.Text.@UI.TextArrangement : #TextOnly,
-)};
+annotate service.Historico_Precios with {
+    porcentajeAplicadoSobreUlitmoRegistro @Common.FieldControl : #ReadOnly
+};
 
-annotate service.Polinomica with {
-    ID @(
-        Common.Text : descripcion,
-        Common.Text.@UI.TextArrangement : #TextOnly,
-)};
-
-annotate service.PolinomicaValueHelp with {
-    ID @(
-        Common.Text : descripcion,
-        Common.Text.@UI.TextArrangement : #TextOnly,
-    )
+annotate service.Historico_Precios with {
+    precio @Common.FieldControl : #ReadOnly
 };
 
 annotate service.Contratos with {
@@ -185,4 +174,31 @@ annotate service.Contratos with {
         Common.Text : polinomica.descripcion,
         Common.Text.@UI.TextArrangement : #TextOnly,
 )};
+
+annotate service.PolinomicaValueHelp with {
+    ID @Common.Text : descripcion
+};
+
+annotate service.Contrato_Posicions with {
+    polinomica @(
+        Common.ValueList : {
+            $Type : 'Common.ValueListType',
+            CollectionPath : 'PolinomicaValueHelp',
+            Parameters : [
+                {
+                    $Type : 'Common.ValueListParameterInOut',
+                    LocalDataProperty : polinomica_ID,
+                    ValueListProperty : 'ID',
+                },
+            ],
+            Label : 'Polinomica',
+        },
+        Common.ValueListWithFixedValues : true,
+        Common.Text : polinomica.descripcion,
+        Common.Text.@UI.TextArrangement : #TextOnly,
+)};
+
+annotate service.Polinomica with {
+    ID @Common.Text : descripcion
+};
 

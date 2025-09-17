@@ -33,9 +33,9 @@ entity Contrato_Posicion : cuid
 {
     descripcion : String(100);
     cantidad : Integer;
-    precio_Base_Por_Fechas : Composition of many Historico_Precios on precio_Base_Por_Fechas.contrato_Posicion = $self;
     contrato : Association to one Contrato;
     polinomica : Association to one Polinomica;
+    historico_Precios : Composition of many Historico_Precios on historico_Precios.contrato_Posicion = $self;
 }
 
 entity Historico_Precios
@@ -43,8 +43,8 @@ entity Historico_Precios
     key ID : UUID;
     precio : Decimal;
     fecha : DateTime;
-    contrato_Posicion : Association to one Contrato_Posicion;
     porcentajeAplicadoSobreUlitmoRegistro : Decimal;
+    contrato_Posicion : Association to one Contrato_Posicion;
 }
 
 entity Formula_Polinomica
@@ -61,6 +61,8 @@ entity Indice : cuid, managed
         @mandatory;
     indice_Modificacions : Composition of many Indice_Modificacion on indice_Modificacions.indice = $self;
     indicePorValor : Boolean;
+    moneda : Currency;
+    valor : Decimal;
 }
 
 annotate Indice with @assert.unique :

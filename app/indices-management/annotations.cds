@@ -170,6 +170,8 @@ annotate service.Formula_Polinomicas with {
             Label : 'Indice',
         },
         Common.ValueListWithFixedValues : true,
+        Common.Text : indice.descripcion,
+        Common.Text.@UI.TextArrangement : #TextOnly,
 )};
 
 annotate service.IndiceValueHelp with {

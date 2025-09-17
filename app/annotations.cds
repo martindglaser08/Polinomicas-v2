@@ -67,3 +67,7 @@ annotate polinomicasSrv.Contratos with @UI.SelectionFields: [
 annotate polinomicasSrv.Indices with {
   ID @UI.Hidden : true;
 };
+
+annotate polinomicasSrv.Polinomica with {
+  ID @UI.Hidden : true;
+};
