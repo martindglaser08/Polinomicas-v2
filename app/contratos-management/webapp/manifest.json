@@ -121,7 +121,8 @@
                     "type": "ResponsiveTable"
                   }
                 }
-              }
+              },
+              "initialLoad": "Enabled"
             }
           }
         },
@@ -159,7 +160,8 @@
           "options": {
             "settings": {
               "navigation": {},
-              "contextPath": "/Contratos/contrato_Posicions"
+              "contextPath": "/Contratos/contrato_Posicions",
+              "editableHeaderContent": false
             }
           }
         }

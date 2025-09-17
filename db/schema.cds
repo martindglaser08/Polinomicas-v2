@@ -20,6 +20,8 @@ entity Contrato : cuid, managed
     periodicidad_ajuste : Decimal;
     unidad_medida_periodicidad : String(100);
     contrato_Posicions : Composition of many Contrato_Posicion on contrato_Posicions.contrato = $self;
+    polinomica : Association to one Polinomica;
+    fechaPrecioBase : Date;
 }
 
 annotate Contrato with @assert.unique :
@@ -31,17 +33,18 @@ entity Contrato_Posicion : cuid
 {
     descripcion : String(100);
     cantidad : Integer;
-    precio_Base_Por_Fechas : Composition of many Precio_Base_Por_Fecha on precio_Base_Por_Fechas.contrato_Posicion = $self;
+    precio_Base_Por_Fechas : Composition of many Historico_Precios on precio_Base_Por_Fechas.contrato_Posicion = $self;
     contrato : Association to one Contrato;
-    formula_Polinomicas : Composition of many Formula_Polinomica on formula_Polinomicas.contrato_Posicion = $self;
+    polinomica : Association to one Polinomica;
 }
 
-entity Precio_Base_Por_Fecha
+entity Historico_Precios
 {
     key ID : UUID;
     precio : Decimal;
     fecha : DateTime;
     contrato_Posicion : Association to one Contrato_Posicion;
+    porcentajeAplicadoSobreUlitmoRegistro : Decimal;
 }
 
 entity Formula_Polinomica
@@ -49,13 +52,15 @@ entity Formula_Polinomica
     key ID : UUID;
     porcentaje_incidencia : Decimal;
     indice : Association to one Indice;
-    contrato_Posicion : Association to one Contrato_Posicion;
+    polinomica : Association to one Polinomica;
 }
 
 entity Indice : cuid, managed
 {
-    descripcion : String(100) @mandatory;
+    descripcion : String(100)
+        @mandatory;
     indice_Modificacions : Composition of many Indice_Modificacion on indice_Modificacions.indice = $self;
+    indicePorValor : Boolean;
 }
 
 annotate Indice with @assert.unique :
@@ -69,4 +74,12 @@ entity Indice_Modificacion
     indice : Association to one Indice;
     porcentaje : Decimal;
     time : DateTime;
+    valor : Decimal;
+}
+
+entity Polinomica
+{
+    key ID : UUID;
+    formula_Polinomicas : Composition of many Formula_Polinomica on formula_Polinomicas.polinomica = $self;
+    descripcion : String(100);
 }
