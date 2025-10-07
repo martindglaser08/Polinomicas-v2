@@ -25,9 +25,6 @@ annotate polinomicasSrv.Contratos with {
   modifiedBy @title: 'Modified By'
 };
 
-annotate polinomicasSrv.Contratos with {
-  montoTotal @Measures.ISOCurrency: Currency_code
-};
 
 annotate polinomicasSrv.Contratos with @UI.LineItem: [
  { $Type: 'UI.DataField', Value: numeroContrato },

@@ -1,5 +1,7 @@
 using polinomicasSrv as service from '../../srv/service';
 using from '../annotations';
+using from '@sap/cds/common';
+
 
 annotate service.Contratos with @(
     UI.Facets : [
@@ -89,6 +91,11 @@ annotate service.Contrato_Posicions with @(
         Data : [
             {
                 $Type : 'UI.DataField',
+                Value : ID,
+                Label : 'ID',
+            },
+            {
+                $Type : 'UI.DataField',
                 Value : descripcion,
                 Label : '{i18n>Descripcin}',
             },
@@ -128,33 +135,31 @@ annotate service.Historico_Precios with @(
     UI.LineItem #HistoricoPrecios : [
         {
             $Type : 'UI.DataField',
+            Value : ID,
+            Label : 'ID',
+        },
+        {
+            $Type : 'UI.DataField',
             Value : fecha,
-            Label : 'fecha',
+            Label : 'Fecha',
         },
         {
             $Type : 'UI.DataField',
             Value : porcentajeAplicadoSobreUlitmoRegistro,
-            Label : 'porcentajeAplicadoSobreUlitmoRegistro',
+            Label : 'Porcentaje Sobre Ultimo Registro',
         },
         {
             $Type : 'UI.DataField',
             Value : precio,
-            Label : 'precio',
+            Label : 'Precio',
+        },
+        {
+            $Type : 'UI.DataFieldForAction',
+            Action : 'polinomicasSrv.EntityContainer/recalcularPosicion',
+            Label : 'recalcularPosicion',
         },
     ]
 );
-
-annotate service.Historico_Precios with {
-    fecha @Common.FieldControl : #ReadOnly
-};
-
-annotate service.Historico_Precios with {
-    porcentajeAplicadoSobreUlitmoRegistro @Common.FieldControl : #ReadOnly
-};
-
-annotate service.Historico_Precios with {
-    precio @Common.FieldControl : #ReadOnly
-};
 
 annotate service.Contratos with {
     polinomica @(
@@ -200,5 +205,27 @@ annotate service.Contrato_Posicions with {
 
 annotate service.Polinomica with {
     ID @Common.Text : descripcion
+};
+
+annotate service.Contratos with {
+    montoTotal @Measures.ISOCurrency : Currency.code
+};
+
+annotate service.Contrato_Posicions with @(
+  UI.Identification : [
+    {
+      $Type : 'UI.DataFieldForAction',
+      Action : 'polinomicasSrv.EntityContainer/recalcularPosicion',
+      Label  : 'Recalcular posición',
+      Determining : true
+    }
+  ]
+);
+annotate service.Historico_Precios with {
+    ID @Common.FieldControl : #ReadOnly
+};
+
+annotate service.Contrato_Posicions with {
+    ID @Common.FieldControl : #ReadOnly
 };
 

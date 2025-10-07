@@ -161,7 +161,14 @@
             "settings": {
               "navigation": {},
               "contextPath": "/Contratos/contrato_Posicions",
-              "editableHeaderContent": false
+              "editableHeaderContent": false,
+              "controlConfiguration": {
+                "historico_Precios/@com.sap.vocabularies.UI.v1.LineItem#HistoricoPrecios": {
+                  "tableSettings": {
+                    "quickVariantSelection": {}
+                  }
+                }
+              }
             }
           }
         }

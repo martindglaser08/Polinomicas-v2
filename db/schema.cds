@@ -1,5 +1,7 @@
 namespace Polinomicas;
 
+using { SalesOrder_SimulateA2X } from '../srv/external/SalesOrder_SimulateA2X.cds';
+
 using
 {
     cuid,
@@ -7,6 +9,13 @@ using
     Currency
 }
 from '@sap/cds/common';
+
+entity Moneda : cuid
+{
+    key code : String(3);
+    descr : localized String(255);
+    symbol : String(5);
+}
 
 entity Contrato : cuid, managed
 {
@@ -36,6 +45,7 @@ entity Contrato_Posicion : cuid
     contrato : Association to one Contrato;
     polinomica : Association to one Polinomica;
     historico_Precios : Composition of many Historico_Precios on historico_Precios.contrato_Posicion = $self;
+    precioBase : Decimal;
 }
 
 entity Historico_Precios
@@ -60,9 +70,8 @@ entity Indice : cuid, managed
     descripcion : String(100)
         @mandatory;
     indice_Modificacions : Composition of many Indice_Modificacion on indice_Modificacions.indice = $self;
-    indicePorValor : Boolean;
     moneda : Currency;
-    valor : Decimal;
+    tipoIndice : Association to one TipoIndice;
 }
 
 annotate Indice with @assert.unique :
@@ -83,5 +92,11 @@ entity Polinomica
 {
     key ID : UUID;
     formula_Polinomicas : Composition of many Formula_Polinomica on formula_Polinomicas.polinomica = $self;
+    descripcion : String(100);
+}
+
+entity TipoIndice
+{
+    key ID : Integer;
     descripcion : String(100);
 }

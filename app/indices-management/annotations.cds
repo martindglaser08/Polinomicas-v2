@@ -8,6 +8,15 @@ annotate service.Indices with @(
                 Label : 'Descripción',
                 Value : descripcion,
             },
+            {
+                $Type : 'UI.DataField',
+                Value : moneda_code,
+            },
+            {
+                $Type : 'UI.DataField',
+                Value : tipoIndice_ID,
+                Label : 'Tipo Indice',
+            },
         ],
     },
     UI.Facets : [
@@ -75,6 +84,11 @@ annotate service.IndiceModifiaciones with @(
             $Type : 'UI.DataField',
             Value : time,
             Label : '{i18n>Fecha}',
+        },
+        {
+            $Type : 'UI.DataField',
+            Value : valor,
+            Label : 'valor',
         },
     ],
 );
@@ -175,6 +189,53 @@ annotate service.Formula_Polinomicas with {
 )};
 
 annotate service.IndiceValueHelp with {
+    ID @(
+        Common.Text : descripcion,
+        Common.Text.@UI.TextArrangement : #TextOnly,
+)};
+
+annotate service.Monedas with {
+    code @(
+        Common.Text : descr,
+        Common.Text.@UI.TextArrangement : #TextOnly,
+)};
+
+annotate service.Indices with {
+    moneda @(
+        Common.ValueListWithFixedValues : true,
+        Common.ValueList : {
+            $Type : 'Common.ValueListType',
+            CollectionPath : 'Monedas',
+            Parameters : [
+                {
+                    $Type : 'Common.ValueListParameterInOut',
+                    LocalDataProperty : moneda_code,
+                    ValueListProperty : 'code',
+                },
+            ],
+            Label : 'Moneda',
+        },
+    )
+};
+
+annotate service.Indices with {
+    tipoIndice @(
+        Common.ValueList : {
+            $Type : 'Common.ValueListType',
+            CollectionPath : 'TipoIndiceValueHelp',
+            Parameters : [
+                {
+                    $Type : 'Common.ValueListParameterInOut',
+                    LocalDataProperty : tipoIndice_ID,
+                    ValueListProperty : 'ID',
+                },
+            ],
+            Label : 'Tipo Indice',
+        },
+        Common.ValueListWithFixedValues : true,
+)};
+
+annotate service.TipoIndiceValueHelp with {
     ID @(
         Common.Text : descripcion,
         Common.Text.@UI.TextArrangement : #TextOnly,
