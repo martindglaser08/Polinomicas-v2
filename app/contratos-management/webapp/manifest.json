@@ -147,6 +147,15 @@
                     "creationMode": {
                       "name": "NewPage"
                     }
+                  },
+                  "actions": {
+                    "recalcular-contrato": {
+                      "press": "contratosmanagement.ext.controller.ContratoController.recalcularContrato",
+                      "visible": true,
+                      "enabled": true,
+                      "requiresSelection": false,
+                      "text": "Recalcular Contrato"
+                    }
                   }
                 }
               }

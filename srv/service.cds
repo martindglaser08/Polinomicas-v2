@@ -90,14 +90,21 @@ service polinomicasSrv {
   @Capabilities.Insertable: false
   entity IndiceValueHelp as projection on my.Indice { key ID, descripcion };
 
-  // Actions
-  action recalcularTodo() returns {
-    total        : Integer;
-    actualizadas : Integer;
-    omitidas     : Integer;
-  };
-
+ 
   action recalcularPosicion(posicionId : UUID) returns { success : Boolean; };
+
+  action recalcularContrato(contratoId : UUID) returns RecalculationSummary; // <--- LÍNEA AÑADIDA
+
+
+    // --- TIPOS PERSONALIZADOS PARA RESPUESTAS DE ACCIONES ---
+
+    type RecalculationSummary {
+        message    : String;
+        total      : Integer;
+        success    : Integer;
+        noChange   : Integer;
+        errors     : Integer;
+    };
 }
 
 annotate polinomicasSrv.IndiceModifiaciones with {
