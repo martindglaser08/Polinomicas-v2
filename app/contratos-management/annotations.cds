@@ -135,13 +135,13 @@ annotate service.Historico_Precios with @(
     UI.LineItem #HistoricoPrecios : [
         {
             $Type : 'UI.DataField',
-            Value : fecha,
-            Label : 'Fecha',
+            Value : ID,
+            Label : 'ID',
         },
         {
             $Type : 'UI.DataField',
-            Value : ID,
-            Label : 'ID',
+            Value : fecha,
+            Label : 'Fecha',
         },
         {
             $Type : 'UI.DataField',

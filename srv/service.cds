@@ -22,18 +22,20 @@ service polinomicasSrv {
   };
 
 
+
+  //   @UI.PresentationVariant: {
+  //     sortOrder : [
+  //         { property : 'fecha', descending : true },
+  //         { property : 'ID', descending : false }
+  //     ],
+  //     visualizations : ['@UI.LineItem#HistoricoPrecios'] 
+  // }
+
   // Historico_Precios
-    @UI.PresentationVariant: {
-      sortOrder : [
-          { property : 'fecha', descending : true },
-          { property : 'ID', descending : false }
-      ],
-      visualizations : ['@UI.LineItem']
-  }
   entity Historico_Precios as projection on my.Historico_Precios {
     *,
     contrato_Posicion
-  };
+  }order by fecha desc;
 
   // Polinómica
   @odata.draft.enabled
