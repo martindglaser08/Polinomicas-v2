@@ -5,21 +5,32 @@ import cds from '@sap/cds';
   * @param {object} polinomica - El objeto de la polinómica con sus fórmulas e índices expandidos.
    * @returns {number} - La variación porcentual total (ej: 0.05 para un 5%).
     */
-function _calcularVariacionTotal(polinomica) {
-  let variacionPorcentualTotal = 0;
-  let porcentaje_incidencia
-  const fechaActual = new Date();
-  //ver como setear esta variable
-  const fechaUltimaModificacion = '';
-  for (const formula of polinomica.formula_Polinomicas) {
-    //ejemplo IPC
-    porcentaje_incidencia = formula.porcentaje_incidencia
-
-    console.log(formula)
-    const AumentosAAplicar = formula.indice.indice_Modificacions.filter((aumento) => aumento.time <= fechaActual && aumento.time >= fechaUltimaModificacion)
-    console.log(JSON.stringify(AumentosAAplicar))
+function _calcularVariacionTotal(polinomica, ultimoHist) {
+  if(!ultimoHist){
+    return 0
   }
 
+  let variacionPorcentualTotal = 0;
+  let porcentaje_incidencia
+  let porcentajeAumento = 0;
+  const fechaActual = new Date();
+  const fechaUltimaModificacion = new Date(ultimoHist.fecha);
+  if(fechaUltimaModificacion >= fechaActual){
+    return 0
+  }
+
+  for (const formula of polinomica.formula_Polinomicas) {
+    //ejemplo IPC
+    porcentaje_incidencia = formula.porcentaje_incidencia / 100;
+    const AumentosAAplicar = formula.indice.indice_Modificacions.filter((aumento) => new Date(aumento.time) <= fechaActual && new Date(aumento.time) >= fechaUltimaModificacion)
+    
+    for(const aumento of AumentosAAplicar){
+      porcentajeAumento += aumento.porcentaje * porcentaje_incidencia
+    }
+
+    console.log(JSON.stringify(AumentosAAplicar))
+  }
+  variacionPorcentualTotal = 1 + porcentajeAumento / 100
   return variacionPorcentualTotal;
 }
 
@@ -55,7 +66,8 @@ export default (srv) => {
                       i.descripcion,
                       i.indice_Modificacions(im => {
                         im.valor,
-                          im.time
+                        im.time,
+                        im.porcentaje
                       })
                   })
               })
@@ -99,12 +111,11 @@ export default (srv) => {
     }
 
     // 2. Calcular la variación porcentual total llamando a la función modularizada.
-    const variacionPorcentualTotal = _calcularVariacionTotal(posicion.polinomica);
+    const variacionPorcentualTotal = _calcularVariacionTotal(posicion.polinomica, ultimoHist);
 
     // 3. Calcular el nuevo precio e insertar el registro en el histórico.
-    const porcentajeAplicado = variacionPorcentualTotal * 100;
-    const nuevoPrecio = +(precioAnterior * (1 + variacionPorcentualTotal)).toFixed(4);
-
+    const nuevoPrecio = (precioAnterior * variacionPorcentualTotal).toFixed(4);
+    const porcentajeAplicado = (variacionPorcentualTotal - 1) * 100;
     const historicoEntry = {
       ID: cds.utils.uuid(),
       precio: nuevoPrecio,
