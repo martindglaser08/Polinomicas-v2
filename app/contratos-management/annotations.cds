@@ -135,13 +135,13 @@ annotate service.Historico_Precios with @(
     UI.LineItem #HistoricoPrecios : [
         {
             $Type : 'UI.DataField',
-            Value : ID,
-            Label : 'ID',
+            Value : fecha,
+            Label : 'Fecha',
         },
         {
             $Type : 'UI.DataField',
-            Value : fecha,
-            Label : 'Fecha',
+            Value : ID,
+            Label : 'ID',
         },
         {
             $Type : 'UI.DataField',
@@ -152,11 +152,6 @@ annotate service.Historico_Precios with @(
             $Type : 'UI.DataField',
             Value : precio,
             Label : 'Precio',
-        },
-        {
-            $Type : 'UI.DataFieldForAction',
-            Action : 'polinomicasSrv.EntityContainer/recalcularPosicion',
-            Label : 'recalcularPosicion',
         },
     ]
 );
@@ -213,12 +208,7 @@ annotate service.Contratos with {
 
 annotate service.Contrato_Posicions with @(
   UI.Identification : [
-    {
-      $Type : 'UI.DataFieldForAction',
-      Action : 'polinomicasSrv.EntityContainer/recalcularPosicion',
-      Label  : 'Recalcular posición',
-      Determining : true
-    }
+    
   ]
 );
 annotate service.Historico_Precios with {

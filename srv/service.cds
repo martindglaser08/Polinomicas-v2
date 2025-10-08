@@ -21,7 +21,15 @@ service polinomicasSrv {
     historico_Precios           // composición
   };
 
+
   // Historico_Precios
+    @UI.PresentationVariant: {
+      sortOrder : [
+          { property : 'fecha', descending : true },
+          { property : 'ID', descending : false }
+      ],
+      visualizations : ['@UI.LineItem']
+  }
   entity Historico_Precios as projection on my.Historico_Precios {
     *,
     contrato_Posicion

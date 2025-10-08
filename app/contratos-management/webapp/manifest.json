@@ -164,8 +164,14 @@
               "editableHeaderContent": false,
               "controlConfiguration": {
                 "historico_Precios/@com.sap.vocabularies.UI.v1.LineItem#HistoricoPrecios": {
-                  "tableSettings": {
-                    "quickVariantSelection": {}
+                  "actions": {
+                    "recalcular-posicion": {
+                      "press": "contratosmanagement.ext.controller.PosicionController.recalcularPosicion",
+                      "visible": true,
+                      "enabled": true,
+                      "requiresSelection": false,
+                      "text": "{i18n>recalcularPosicin}"
+                    }
                   }
                 }
               }
