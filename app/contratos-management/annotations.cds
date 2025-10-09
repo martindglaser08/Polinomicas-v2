@@ -91,11 +91,6 @@ annotate service.Contrato_Posicions with @(
         Data : [
             {
                 $Type : 'UI.DataField',
-                Value : ID,
-                Label : 'ID',
-            },
-            {
-                $Type : 'UI.DataField',
                 Value : descripcion,
                 Label : '{i18n>Descripcin}',
             },
@@ -133,11 +128,6 @@ annotate service.Indices with {
 
 annotate service.Historico_Precios with @(
     UI.LineItem #HistoricoPrecios : [
-        {
-            $Type : 'UI.DataField',
-            Value : ID,
-            Label : 'ID',
-        },
         {
             $Type : 'UI.DataField',
             Value : fecha,

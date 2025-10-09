@@ -233,6 +233,8 @@ annotate service.Indices with {
             Label : 'Tipo Indice',
         },
         Common.ValueListWithFixedValues : true,
+        Common.Text : tipoIndice.descripcion,
+        Common.Text.@UI.TextArrangement : #TextOnly,
 )};
 
 annotate service.TipoIndiceValueHelp with {

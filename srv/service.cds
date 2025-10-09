@@ -95,6 +95,9 @@ service polinomicasSrv {
 
   action recalcularContrato(contratoId : UUID) returns RecalculationSummary; // <--- LÍNEA AÑADIDA
 
+  action recalcularTodo() returns RecalculationSummary;
+
+  action obtenerValorDolar() returns {success : Boolean}
 
     // --- TIPOS PERSONALIZADOS PARA RESPUESTAS DE ACCIONES ---
 
