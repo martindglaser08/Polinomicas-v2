@@ -8,18 +8,20 @@
   "type": "module",
   "dependencies": {
     "@cap-js/hana": "^2",
+    "@sap-cloud-sdk/connectivity": "^3",
     "@sap-cloud-sdk/http-client": "^4.1.1",
+    "@sap-cloud-sdk/resilience": "^3",
     "@sap-cloud-sdk/util": "^4.1.1",
     "@sap/cds": "^9",
     "@sap/cds-common-content": "^3.0.1",
     "@sap/low-code-event-handler": "^1.2.5",
     "@sap/xsenv": ">=3.3.2 <3.3.3",
     "@sap/xssec": "^4.9.2",
+    "axios": "^1.12.2",
+    "cheerio": "^1.1.2",
     "express": "^4",
     "hdb": "^2.25.1",
-    "passport": "^0.7.0",
-    "@sap-cloud-sdk/connectivity": "^3",
-    "@sap-cloud-sdk/resilience": "^3"
+    "passport": "^0.7.0"
   },
   "engines": {
     "node": ">=20"
@@ -43,6 +45,10 @@
       "db": {
         "kind": "sqlite",
         "db": "db.sqlite"
+      },
+      "BnaApi": {
+        "kind": "rest",
+        "destination": "Dolar_Banco_Nacion"
       },
       "[production]": {
         "db": "hana",

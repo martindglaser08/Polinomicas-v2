@@ -97,7 +97,7 @@ service polinomicasSrv {
 
   action recalcularTodo() returns RecalculationSummary;
 
-  action obtenerValorDolar() returns {success : Boolean}
+  action obtenerValorDolarNacion() returns {success : Boolean}
 
     // --- TIPOS PERSONALIZADOS PARA RESPUESTAS DE ACCIONES ---
 

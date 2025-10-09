@@ -1,0 +1,10 @@
+{
+  "requires": {
+    "BnaApi": {
+      "kind": "rest",
+      "credentials": {
+        "url": "https://www.bna.com.ar"
+      }
+    }
+  }
+}
