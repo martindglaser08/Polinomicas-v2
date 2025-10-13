@@ -99,6 +99,8 @@ service polinomicasSrv {
 
   action obtenerValorDolarNacion() returns {success : Boolean}
 
+  action obtenerIPC() returns {success : Boolean}
+
     // --- TIPOS PERSONALIZADOS PARA RESPUESTAS DE ACCIONES ---
 
     type RecalculationSummary {
@@ -110,6 +112,3 @@ service polinomicasSrv {
     };
 }
 
-annotate polinomicasSrv.IndiceModifiaciones with {
-  valor @Measures.ISOCurrency : Indices.moneda
-};

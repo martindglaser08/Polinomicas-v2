@@ -77,18 +77,18 @@ annotate service.IndiceModifiaciones with @(
     UI.LineItem #Modificacin : [
         {
             $Type : 'UI.DataField',
-            Value : porcentaje,
-            Label : '{i18n>Porcentaje}',
-        },
-        {
-            $Type : 'UI.DataField',
             Value : time,
             Label : '{i18n>Fecha}',
         },
         {
             $Type : 'UI.DataField',
+            Value : porcentaje,
+            Label : '{i18n>Porcentaje}',
+        },
+        {
+            $Type : 'UI.DataField',
             Value : valor,
-            Label : 'valor',
+            Label : 'Valor',
         },
     ],
 );

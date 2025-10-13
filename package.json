@@ -50,6 +50,10 @@
         "kind": "rest",
         "destination": "Dolar_Banco_Nacion"
       },
+      "IPCApi": {
+        "kind": "rest",
+        "destination": "IPC_Nacional"
+      },
       "[production]": {
         "db": "hana",
         "auth": "xsuaa"
