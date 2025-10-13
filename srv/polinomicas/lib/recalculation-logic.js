@@ -4,7 +4,7 @@ const TOLERANCE = 0.1;
 
 /**
  * Clase que encapsula toda la lógica de negocio para el recálculo de precios.
- * Se instancia con el contexto del servicio (srv) para tener acceso a entidades y QL.
+ * VERSIÓN CORREGIDA: La lógica para índices de VALOR ahora funciona como se espera.
  */
 export class RecalculationService {
     constructor(srv) {
@@ -14,43 +14,33 @@ export class RecalculationService {
 
     /**
      * Proceso completo para recalcular una única posición.
-     * Orquesta todos los pasos: obtener datos, validar, calcular y guardar.
-     * @param {object} tx - La transacción de CDS activa.
-     * @param {string} positionId - El ID de la posición a procesar.
-     * @returns {Promise<object>} - El resultado de la operación.
      */
     async processSinglePosition(tx, positionId) {
-        const { Contrato_Posicions, Historico_Precios } = this.entities;
+        const { Historico_Precios } = this.entities;
         const { INSERT } = this.ql;
 
-        // 1. Obtener los datos.
         const { position, lastHistory } = await this._fetchData(tx, positionId);
-
-        // 2. Validar los datos.
         this._validatePosition(position, positionId);
 
-        // 3. Determinar el precio y la fecha de referencia.
         const previousPrice = lastHistory ? Number(lastHistory.precio) : Number(position.precioBase);
         const previousDate = lastHistory?.fecha || position.contrato?.fechaPrecioBase;
 
-        if (previousPrice == null || previousDate == null) {
-            throw new cds.error(400, `La posición ${positionId} no tiene un precio o fecha base.`);
+        if (previousPrice == null || !previousDate) {
+            throw new cds.error(400, `La posición ${positionId} no tiene un precio o fecha base válidos.`);
         }
 
-        // 4. Calcular la variación.
-        const variationFactor = this._calculateTotalVariationFactor(position.polinomica, lastHistory);
+        const newPrice = await this._calculateNewPrice(position.polinomica, previousPrice, new Date(previousDate));
 
-        if (variationFactor === 1) {
+        if (Math.abs(newPrice - previousPrice) < 0.01) {
             return {
                 status: 'NO_CHANGE',
-                message: 'No hay nuevos índices para aplicar. El precio no ha cambiado.',
+                message: 'No hay nuevos índices aplicables o la variación es insignificante. El precio no ha cambiado.',
                 nuevoPrecio: previousPrice.toFixed(4),
                 historicoId: lastHistory?.ID || null
             };
         }
 
-        // 5. Crear y guardar el nuevo registro histórico.
-        const newHistoryEntry = this._createNewPriceData(positionId, previousPrice, variationFactor);
+        const newHistoryEntry = this._createNewPriceData(positionId, previousPrice, newPrice);
         await tx.run(INSERT.into(Historico_Precios).entries(newHistoryEntry));
         
         console.log(`Nuevo precio calculado para la posición ${positionId}: ${newHistoryEntry.precio}`);
@@ -64,6 +54,9 @@ export class RecalculationService {
 
     // --- Métodos Privados de Lógica ---
     
+    /**
+     * Obtiene todos los datos necesarios.
+     */
     async _fetchData(tx, positionId) {
         const { Contrato_Posicions, Historico_Precios } = this.entities;
         const { SELECT } = this.ql;
@@ -78,7 +71,8 @@ export class RecalculationService {
                             fp.porcentaje_incidencia,
                             fp.indice(i => {
                                 i.ID,
-                                i.indice_Modificacions(im => { im.time, im.porcentaje })
+                                i.tipoIndice(ti => ti.descripcion),
+                                i.indice_Modificacions(im => { im.time, im.porcentaje, im.valor })
                             })
                         })
                     })
@@ -94,46 +88,95 @@ export class RecalculationService {
     }
 
     _validatePosition(position, positionId) {
-        if (!position) {
-            throw new cds.error(404, `No se encontró la Posición de Contrato con ID ${positionId}`);
-        }
-        if (!position.polinomica?.formula_Polinomicas?.length) {
-            throw new cds.error(400, `La posición ${positionId} no tiene una fórmula polinómica.`);
-        }
+        // (Sin cambios en esta función)
+        if (!position) throw new cds.error(404, `No se encontró la Posición de Contrato con ID ${positionId}`);
+        if (!position.polinomica?.formula_Polinomicas?.length) throw new cds.error(400, `La posición ${positionId} no tiene una fórmula polinómica.`);
         const incidenceSum = position.polinomica.formula_Polinomicas.reduce((sum, f) => sum + Number(f.porcentaje_incidencia), 0);
-        if (Math.abs(100 - incidenceSum) > TOLERANCE) {
-            throw new cds.error(400, `La suma de incidencias para ${positionId} no es 100%.`);
-        }
+        if (Math.abs(100 - incidenceSum) > TOLERANCE) throw new cds.error(400, `La suma de incidencias para ${positionId} no es 100%.`);
     }
-
-    _calculateTotalVariationFactor(polinomica, lastHistory) {
-        if (!lastHistory) return 1;
-        const lastModificationDate = new Date(lastHistory.fecha);
+    
+    /**
+     * Calcula el nuevo precio total sumando los componentes.
+     */
+    async _calculateNewPrice(polinomica, previousPrice, previousDate) {
         const currentDate = new Date();
-        if (lastModificationDate >= currentDate) return 1;
+        let totalNewPrice = 0;
 
-        const totalPercentageIncrease = polinomica.formula_Polinomicas.reduce((total, formula) => {
-            const applicableIncreases = this._getApplicableIncreases(formula, lastModificationDate, currentDate);
-            const increaseForFormula = applicableIncreases.reduce((sum, increase) => {
-                return sum + (increase.porcentaje * (formula.porcentaje_incidencia / 100));
-            }, 0);
-            return total + increaseForFormula;
-        }, 0);
+        for (const formula of polinomica.formula_Polinomicas) {
+            const incidence = Number(formula.porcentaje_incidencia) / 100;
+            const componentPreviousPrice = previousPrice * incidence;
+            const indexType = formula.indice.tipoIndice?.descripcion?.toUpperCase();
+
+            let newComponentPrice = componentPreviousPrice;
+
+            if (indexType === 'PORCENTAJE' || indexType === 'PORCENTUAL') {
+                newComponentPrice = this._calculatePercentageComponent(componentPreviousPrice, formula.indice.indice_Modificacions, previousDate, currentDate);
+            } else if (indexType === 'VALOR') {
+                // Se llama a la función corregida
+                newComponentPrice = this._calculateValueComponent(componentPreviousPrice, formula.indice.indice_Modificacions, previousDate, currentDate);
+            }
+
+            totalNewPrice += newComponentPrice;
+        }
+
+        return totalNewPrice;
+    }
+
+    /**
+     * Calcula el nuevo precio para un componente basado en porcentajes (IPC).
+     */
+    _calculatePercentageComponent(componentPrice, modifications, previousDate, currentDate) {
+        const applicableIncreases = modifications.filter(mod => {
+            const modDate = new Date(mod.time);
+            return modDate > previousDate && modDate <= currentDate;
+        }).sort((a, b) => new Date(a.time) - new Date(b.time));
+
+        let newPrice = componentPrice;
+        for (const increase of applicableIncreases) {
+            newPrice *= (1 + (Number(increase.porcentaje) / 100));
+        }
+        return newPrice;
+    }
+
+    /**
+     * VERSIÓN CORREGIDA: Calcula el nuevo precio para un componente basado en valores (Dólar).
+     */
+    _calculateValueComponent(componentPrice, modifications, previousDate, currentDate) {
+        if (!modifications || modifications.length === 0) return componentPrice;
+
+        // 1. Filtrar los aumentos que ocurrieron DENTRO del período de ajuste.
+        const applicableMods = modifications.filter(mod => {
+            const modDate = new Date(mod.time);
+            return modDate > previousDate && modDate <= currentDate;
+        }).sort((a, b) => new Date(a.time) - new Date(b.time)); // Ordenar por fecha ascendente
+
+        // Si no hay aumentos en el período, no hay cambio.
+        if (applicableMods.length === 0) {
+            return componentPrice;
+        }
+
+        // 2. El valor "viejo" es el PRIMER aumento del período.
+        const oldValue = Number(applicableMods[0].valor);
+
+        // 3. El valor "nuevo" es el ÚLTIMO aumento del período.
+        const newValue = Number(applicableMods[applicableMods.length - 1].valor);
+
+        // Validar para evitar división por cero o valores no válidos.
+        if (oldValue === 0 || isNaN(oldValue) || isNaN(newValue)) {
+            return componentPrice;
+        }
+
+        // 4. Calcular la proporción y el nuevo precio del componente.
+        const variationRatio = newValue / oldValue;
+        return componentPrice * variationRatio;
+    }
+
+    /**
+     * Crea el objeto para el nuevo registro de historial.
+     */
+    _createNewPriceData(positionId, previousPrice, newPrice) {
+        const percentageApplied = previousPrice > 0 ? ((newPrice / previousPrice) - 1) * 100 : 0;
         
-        return 1 + totalPercentageIncrease / 100;
-    }
-
-    _getApplicableIncreases(formula, lastModificationDate, currentDate) {
-        if (!formula.indice?.indice_Modificacions) return [];
-        return formula.indice.indice_Modificacions.filter(increase => {
-            const increaseDate = new Date(increase.time);
-            return increaseDate > lastModificationDate && increaseDate <= currentDate;
-        });
-    }
-
-    _createNewPriceData(positionId, previousPrice, variationFactor) {
-        const newPrice = (previousPrice * variationFactor);
-        const percentageApplied = (variationFactor - 1) * 100;
         return {
             ID: cds.utils.uuid(),
             precio: newPrice.toFixed(4),
