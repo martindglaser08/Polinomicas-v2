@@ -1,0 +1,2 @@
+sap.ui.define(["sap/fe/test/JourneyRunner","contratosmanagement/test/integration/pages/ContratosList","contratosmanagement/test/integration/pages/ContratosObjectPage"],function(t,e,n){"use strict";var a=new t({launchUrl:sap.ui.require.toUrl("contratosmanagement")+"/test/flpSandbox.html#contratosmanagement-tile",pages:{onTheContratosList:e,onTheContratosObjectPage:n},async:true});return a});
+//# sourceMappingURL=JourneyRunner.js.map

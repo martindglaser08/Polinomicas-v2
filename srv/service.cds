@@ -40,12 +40,14 @@ service polinomicasSrv {
   // Polinómica
   @odata.draft.enabled
   @cds.redirection.target
+  @requires: 'Admin'
   entity Polinomica as projection on my.Polinomica {
     *,
     formula_Polinomicas
   };
 
   // Fórmulas
+  @requires: 'Admin'
   entity Formula_Polinomicas as projection on my.Formula_Polinomica {
     *,
     indice,
@@ -55,6 +57,7 @@ service polinomicasSrv {
   // Índices
   @odata.draft.enabled
   @cds.redirection.target
+  @requires: 'Admin'
   entity Indices as projection on my.Indice {
     *,
     moneda,
@@ -63,6 +66,7 @@ service polinomicasSrv {
   };
 
   // Modificaciones
+  @requires: 'Admin'
   entity IndiceModifiaciones as projection on my.Indice_Modificacion {
     *,
     indice

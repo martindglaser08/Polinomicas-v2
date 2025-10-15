@@ -1,0 +1,2 @@
+sap.ui.define(["sap/fe/test/JourneyRunner","indicesmanagement/test/integration/pages/IndicesList","indicesmanagement/test/integration/pages/IndicesObjectPage"],function(e,n,t){"use strict";var i=new e({launchUrl:sap.ui.require.toUrl("indicesmanagement")+"/test/flpSandbox.html#indicesmanagement-tile",pages:{onTheIndicesList:n,onTheIndicesObjectPage:t},async:true});return i});
+//# sourceMappingURL=JourneyRunner.js.map

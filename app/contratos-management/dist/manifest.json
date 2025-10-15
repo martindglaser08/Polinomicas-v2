@@ -1,0 +1,219 @@
+{
+  "_version": "1.73.1",
+  "sap.app": {
+    "id": "contratosmanagement",
+    "type": "application",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [
+        ""
+      ]
+    },
+    "applicationVersion": {
+      "version": "0.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:lrop",
+      "version": "1.18.7",
+      "toolsId": "5656c3bd-fcb9-4a07-b2d8-c6fda31b0dda"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/service/polinomicas/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.136.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.templates": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "contratosmanagement.i18n.i18n",
+          "supportedLocales": [
+            ""
+          ]
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "@i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "uri": "i18n/i18n.properties",
+        "settings": {
+          "supportedLocales": [
+            ""
+          ]
+        }
+      }
+    },
+    "resources": {
+      "css": []
+    },
+    "routing": {
+      "config": {},
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "ContratosList",
+          "target": "ContratosList"
+        },
+        {
+          "pattern": "Contratos({key}):?query:",
+          "name": "ContratosObjectPage",
+          "target": "ContratosObjectPage"
+        },
+        {
+          "name": "Contratos_contrato_PosicionsObjectPage",
+          "pattern": "Contratos({key})/contrato_Posicions({contrato_PosicionsKey}):?query:",
+          "target": "Contratos_contrato_PosicionsObjectPage"
+        }
+      ],
+      "targets": {
+        "ContratosList": {
+          "type": "Component",
+          "id": "ContratosList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/Contratos",
+              "variantManagement": "Page",
+              "navigation": {
+                "Contratos": {
+                  "detail": {
+                    "route": "ContratosObjectPage"
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  },
+                  "actions": {
+                    "recalcular-todo": {
+                      "press": "contratosmanagement.ext.controller.ContratosController.recalcularPosiciones",
+                      "visible": true,
+                      "enabled": true,
+                      "requiresSelection": false,
+                      "text": "Recalcular Posiciones"
+                    }
+                  }
+                }
+              },
+              "initialLoad": "Enabled"
+            }
+          }
+        },
+        "ContratosObjectPage": {
+          "type": "Component",
+          "id": "ContratosObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "editableHeaderContent": false,
+              "contextPath": "/Contratos",
+              "navigation": {
+                "contrato_Posicions": {
+                  "detail": {
+                    "route": "Contratos_contrato_PosicionsObjectPage"
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "contrato_Posicions/@com.sap.vocabularies.UI.v1.LineItem#Posiciones": {
+                  "tableSettings": {
+                    "creationMode": {
+                      "name": "NewPage"
+                    }
+                  },
+                  "actions": {
+                    "recalcular-contrato": {
+                      "press": "contratosmanagement.ext.controller.ContratoController.recalcularContrato",
+                      "visible": true,
+                      "enabled": true,
+                      "requiresSelection": false,
+                      "text": "Recalcular Contrato"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Contratos_contrato_PosicionsObjectPage": {
+          "type": "Component",
+          "id": "Contratos_contrato_PosicionsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "navigation": {},
+              "contextPath": "/Contratos/contrato_Posicions",
+              "editableHeaderContent": false,
+              "controlConfiguration": {
+                "historico_Precios/@com.sap.vocabularies.UI.v1.LineItem#HistoricoPrecios": {
+                  "actions": {
+                    "recalcular-posicion": {
+                      "press": "contratosmanagement.ext.controller.PosicionController.recalcularPosicion",
+                      "visible": true,
+                      "enabled": true,
+                      "requiresSelection": false,
+                      "text": "{i18n>recalcularPosicin}"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

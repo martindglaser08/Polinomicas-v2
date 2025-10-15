@@ -16,7 +16,7 @@
     "@sap/cds-common-content": "^3.0.1",
     "@sap/low-code-event-handler": "^1.2.5",
     "@sap/xsenv": ">=3.3.2 <3.3.3",
-    "@sap/xssec": "^4.9.2",
+    "@sap/xssec": "^4",
     "axios": "^1.12.2",
     "cheerio": "^1.1.2",
     "express": "^4",
@@ -29,6 +29,7 @@
   "devDependencies": {
     "@cap-js/cds-types": "^0.13.0",
     "@cap-js/sqlite": "^2",
+    "@sap/cds-dk": "^9",
     "@sap/dev-cap-tools": "^1.31.0",
     "cds-plugin-ui5": "^0.13.0"
   },

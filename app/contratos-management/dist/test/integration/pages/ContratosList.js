@@ -1,0 +1,2 @@
+sap.ui.define(["sap/fe/test/ListReport"],function(t){"use strict";var n={actions:{},assertions:{}};return new t({appId:"contratosmanagement",componentId:"ContratosList",contextPath:"/Contratos"},n)});
+//# sourceMappingURL=ContratosList.js.map

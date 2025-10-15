@@ -1,0 +1,2 @@
+sap.ui.define(["sap/fe/test/ListReport"],function(e){"use strict";var t={actions:{},assertions:{}};return new e({appId:"indicesmanagement",componentId:"IndicesList",contextPath:"/Indices"},t)});
+//# sourceMappingURL=IndicesList.js.map
